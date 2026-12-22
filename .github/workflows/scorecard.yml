@@ -1,0 +1,24 @@
+name: Scorecard comparison
+on:
+  push:
+    paths: ['.github/workflows/scorecard.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ['6bb30ca27f46c221c18fd4518bf42f4d7b22b7d3', '95554f4f556ebf9c8e5efdb419ca94a7b3567e8a']
+    steps:
+      - name: Check pinned dependencies
+        env:
+          GITHUB_AUTH_TOKEN: ${{ github.token }}
+        run: >-
+          docker run --rm -e GITHUB_AUTH_TOKEN ghcr.io/ossf/scorecard:latest
+          --repo=github.com/Sancho-Pancho-04/demo-victim
+          --commit=${{ matrix.revision }}
+          --checks=Pinned-Dependencies --show-details
